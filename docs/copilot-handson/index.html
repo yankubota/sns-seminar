@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 研修参加者向けの限定配布ページ。検索エンジンに載せない -->
+<meta name="robots" content="noindex, nofollow">
+<style>:root{color-scheme:light dark}body{margin:0;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Copilot研修 ハンズオン プロンプト集</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* Layout: 宇都宮SNSセミナー版と同じ1列構成。各お願い文は「使う場面 → 書き換え → 本文 → コピー」の順 */
+:root{
+  --bg:#f7f9fb; --surface:#ffffff; --fg:#22252a; --muted:#646b74;
+  --line:#dfe4ea; --accent:#0f6cbd; --accent-soft:#e3effa; --ink:#1f3a5f; --ink-soft:#e4ecf6;
+  --fill-mark:#fff3c4; --fill-mark-fg:#6b4a00; --warn-soft:#fdf1e4; --warn:#b35c00;
+  --font-display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --font-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+  --font-prompt:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#16181c; --surface:#1f2228; --fg:#eef0f3; --muted:#a3a9b2; --line:#353a42;
+  --accent:#5aa9e6; --accent-soft:#1c2d3d; --ink:#b9cdea; --ink-soft:#243247;
+  --fill-mark:#4a3a08; --fill-mark-fg:#ffe08a; --warn-soft:#3a2a16; --warn:#f0a45a; color-scheme:dark } }
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:1.7rem;font-weight:900;color:var(--ink)}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700;margin-top:22px}
+p{margin:0}
+a{color:var(--accent)}
+
+header{padding-block:28px 20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.sub{color:var(--muted);margin-top:8px;font-size:.95rem}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.step b{display:block;font-family:var(--font-display);color:var(--accent);font-size:.8rem;letter-spacing:.06em}
+.step span{font-size:.92rem}
+@media (max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
+.keys{margin-top:14px;font-size:.9rem;color:var(--muted)}
+.keys li{margin-left:1.2em}
+kbd{font-family:var(--font-body);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--fg)}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav a{text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;font-family:var(--font-display);font-weight:700}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+
+section.prompt{padding-block:32px;border-bottom:1px solid var(--line);scroll-margin-top:110px}
+.head{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--font-display);font-weight:900;display:grid;place-items:center;font-size:1.05rem}
+.num.small{font-size:.8rem}
+.when{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.93rem}
+.when dt{color:var(--muted);white-space:nowrap}
+.when dd{margin:0;min-width:0}
+
+.fill-note{margin-top:14px;background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.93rem}
+.fill-note mark{background:var(--fill-mark);color:var(--fill-mark-fg);padding:0 4px;border-radius:3px}
+.paid-note{margin-top:14px;background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.93rem}
+.paid-note b{color:var(--warn)}
+
+.box{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:14px}
+.box pre{margin:0;padding:18px 16px 16px;font-family:var(--font-prompt);font-size:.95rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.box pre mark{background:var(--fill-mark);color:var(--fill-mark-fg);padding:0 3px;border-radius:3px;font-weight:700}
+.box.mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 0}
+.box.mini pre{padding:6px 14px;flex:1;min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg);border-radius:0 0 10px 10px}
+.bar small{color:var(--muted);font-size:.82rem;flex:1 1 220px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.copy{font:inherit;font-family:var(--font-display);font-weight:700;font-size:.95rem;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;min-width:150px}
+.copy.sub-btn{background:var(--surface);color:var(--accent);border:2px solid var(--accent);padding:8px 14px}
+.box.mini .copy{min-width:110px;padding:8px 14px}
+.copy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.copy.done,.copy.sub-btn.done{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tips{margin-top:14px;font-size:.9rem;color:var(--muted)}
+.tips li{margin-left:1.2em}
+
+.mail .box pre{font-size:.9rem}
+.notice{margin-top:32px;background:var(--ink-soft);border-radius:12px;padding:18px 20px}
+.notice h2{color:var(--ink);font-size:1.05rem}
+.notice ul{margin:8px 0 0;padding-left:1.3em;font-size:.93rem}
+footer{margin-top:28px;color:var(--muted);font-size:.85rem;line-height:1.7}
+@media (prefers-reduced-motion:no-preference){.copy{transition:background .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Microsoft Copilot 研修　後半ハンズオン</p>
+  <h1>Copilotで「メール → 管理簿」を作る<br>ハンズオン プロンプト集</h1>
+  <p class="sub">2026年12月9日（水）　講師：久保田 善博（株式会社Banso）<br>研修用の架空データです。実在の会社・人物・車両とは関係ありません。</p>
+  <div class="steps">
+    <div class="step"><b>STEP 1</b><span>このページで「コピー」を押す</span></div>
+    <div class="step"><b>STEP 2</b><span>Copilotの入力欄をクリックし、<kbd>Ctrl</kbd>＋<kbd>V</kbd>で貼り付ける</span></div>
+    <div class="step"><b>STEP 3</b><span>黄色の部分があれば書き換える</span></div>
+    <div class="step"><b>STEP 4</b><span>送信する。答えは元のメールと見比べる</span></div>
+  </div>
+  <ul class="keys">
+    <li>入力欄で改行したいときは <kbd>Shift</kbd>＋<kbd>Enter</kbd>（<kbd>Enter</kbd>だけだと送信されます）。</li>
+    <li>③〜⑥は同じ会話の中で続けて行います。新しい会話は始めません。</li>
+    <li>実際のお客様の名前や車両の番号は、Copilotに貼らないでください。</li>
+  </ul>
+</header>
+
+<nav aria-label="プロンプト一覧">
+  <a href="#p1">① お願い文の型</a>
+  <a href="#p2">② ミニ演習</a>
+  <a href="#p3">③ ステップ1 要点</a>
+  <a href="#p4">④ ステップ2 管理簿</a>
+  <a href="#p5">⑤ ステップ3 メール</a>
+  <a href="#p6">⑥ 早く終わった人</a>
+  <a href="#p7">⑦ 保存用</a>
+  <a href="#p8">困ったとき</a>
+  <a href="#mails">練習用メール</a>
+</nav>
+
+<!-- ① お願い文のひな形 -->
+<section class="prompt" id="p1">
+  <div class="head"><div class="num">①</div><div><h2>お願い文の型（4つの要素）</h2>
+  <dl class="when"><dt>使う場面</dt><dd>自分の仕事でCopilotに頼むときのひな形です（スライドNo.6）</dd><dt>書き換え</dt><dd>黄色の（　　　）の中を、自分の仕事に合わせて書きます</dd></dl></div></div>
+  <div class="box"><pre id="t1">【役割】あなたは<mark>（　　　　）</mark>です。
+【目的】<mark>（　　　　）</mark>のために、<mark>（　　　　）</mark>を作りたいです。
+【条件】・<mark>（　　　　）</mark>
+　　　　・<mark>（　　　　）</mark>
+【出力の形】<mark>（箇条書き／表／メール文 など）</mark>で出してください。</pre>
+  <div class="bar"><small>役割・目的・条件・出力の形の4つをそろえると、答えが安定します</small><div class="btns"><button class="copy" data-for="t1">コピー</button></div></div></div>
+</section>
+
+<!-- ② ミニ演習 -->
+<section class="prompt" id="p2">
+  <div class="head"><div class="num">②</div><div><h2>ミニ演習：お客様向けの点検案内文</h2>
+  <dl class="when"><dt>使う場面</dt><dd>最初の操作体験（スライドNo.7）。コピー → 貼り付け → 送信の練習</dd><dt>書き換え</dt><dd>不要。そのまま送信してください</dd></dl></div></div>
+  <div class="box"><pre id="t2">【役割】あなたは自動車整備会社の受付担当です。
+【目的】お客様に、冬の前の点検をおすすめする案内文を作りたいです。
+【条件】・やさしい言葉で書く
+　　　　・タイヤ、バッテリー、ワイパーの3つにふれる
+　　　　・200字くらい
+　　　　・予約は電話で受け付けると書く（電話番号は 000-0000-0000）
+【出力の形】件名と本文に分けて出してください。</pre>
+  <div class="bar"><small>①の型に当てはめた例です</small><div class="btns"><button class="copy" data-for="t2">コピー</button></div></div></div>
+
+  <h3>続けて、会話で直してみる（スライドNo.8）</h3>
+  <p class="fill-note">答えが出たら、同じ画面の入力欄に1行ずつ送ります。新しい会話は始めません。</p>
+  <div class="box mini"><pre id="t2a">もっと短くしてください。</pre><button class="copy" data-for="t2a">コピー</button></div>
+  <div class="box mini"><pre id="t2b">表にしてください。</pre><button class="copy" data-for="t2b">コピー</button></div>
+  <div class="box mini"><pre id="t2c">もっと丁寧な言い方にしてください。</pre><button class="copy" data-for="t2c">コピー</button></div>
+</section>
+
+<!-- ③ ステップ1 -->
+<section class="prompt" id="p3">
+  <div class="head"><div class="num">③</div><div><h2>ステップ1：メールの要点を抜き出す</h2>
+  <dl class="when"><dt>使う場面</dt><dd>ハンズオン本番（スライドNo.18）。新しい会話で始めます</dd><dt>使うメール</dt><dd><a href="#m1">メール1 ダメージ報告</a></dd><dt>書き換え</dt><dd>不要</dd></dl></div></div>
+  <p class="fill-note">おすすめは「お願い文＋メール1をまとめてコピー」です。1回の貼り付けで送信できます。お願い文だけをコピーした場合は、入力欄の一番下に<a href="#m1">メール1</a>を続けて貼り付けてから送信します。</p>
+  <div class="box"><pre id="t3">【役割】あなたは自動車整備会社で、車両の修理の進み具合を管理する事務担当です。
+【目的】下に貼り付けるダメージ報告メールの内容を、管理簿に記録するために整理したいです。
+【条件】・次の項目を、メールから読み取って整理する
+　　　　　受付日、車両管理番号、車種・色、ダメージ部位、ダメージ内容、報告元、状況、次の対応、期限、備考
+　　　　・状況は次の中から1つ選ぶ：M社承認依頼待ち／M社回答待ち／リペア依頼待ち／要確認／リペア対応中／パス返信待ち／完了
+　　　　・メールに書かれていないことは推測せず「記載なし」と書く
+【出力の形】項目ごとに1行ずつ、箇条書きで出してください。
+
+---ここから下にメールを貼り付けます---</pre>
+  <div class="bar"><small>答えはスライドNo.19のとおり、元のメールと見比べます</small><div class="btns"><button class="copy sub-btn" data-for="t3">お願い文だけ</button><button class="copy" data-for="t3" data-append="m1">お願い文＋メール1をまとめてコピー</button></div></div></div>
+
+  <h3>答えが違っていたときの言い方（スライドNo.19）</h3>
+  <p class="fill-note">元のメールと見比べて違う所があれば、同じ入力欄に続けて送ります。黄色の（　　　）の中を書き換えます。</p>
+  <div class="box mini"><pre id="t3a">ダメージの場所が違います。右リアドアに直してください。</pre><button class="copy" data-for="t3a">コピー</button></div>
+  <div class="box mini"><pre id="t3b"><mark>（　　　　）</mark>が違います。<mark>（　　　　）</mark>に直してください。</pre><button class="copy" data-for="t3b">コピー</button></div>
+</section>
+
+<!-- ④ ステップ2 -->
+<section class="prompt" id="p4">
+  <div class="head"><div class="num">④</div><div><h2>ステップ2：Excel管理簿に貼る1行にする</h2>
+  <dl class="when"><dt>使う場面</dt><dd>ステップ1と同じ会話で続けます（スライドNo.20〜21）</dd><dt>書き換え</dt><dd>不要</dd><dt>貼り付け先</dt><dd>練習用のExcel管理簿の、空いている行のA列</dd></dl></div></div>
+  <div class="box"><pre id="t4">今まとめた内容を、Excel管理簿に貼り付ける1行にしてください。
+【条件】・列の順番は次のとおり：受付日、車両管理番号、車種・色、ダメージ部位、ダメージ内容、報告元、状況、次の対応、期限、備考
+　　　　・日付は 2026/12/01 の形で書く
+　　　　・「記載なし」の項目は空欄にする
+　　　　・見出しは付けず、値だけをタブ区切りで1行にする
+【出力の形】コードブロックで出してください。</pre>
+  <div class="bar"><small>答えが灰色の枠で1行に出たら、枠の右上の「コピー」で写します</small><div class="btns"><button class="copy" data-for="t4">コピー</button></div></div></div>
+  <ul class="tips">
+    <li>Copilotの答えの灰色の枠（コードブロック）の右上に「コピー」ボタンがあります。ボタンが無いときは、文字をなぞって <kbd>Ctrl</kbd>＋<kbd>C</kbd> でコピーします。</li>
+    <li>Excel管理簿の空いている行のA列をクリックし、<kbd>Ctrl</kbd>＋<kbd>V</kbd> で貼ります。</li>
+  </ul>
+
+  <h3>うまく貼れないとき（予備・スライドNo.21／No.24）</h3>
+  <p class="fill-note">Excelに貼ったら列がずれた、または1つのセルに全部入ったときだけ使います。先に <kbd>Ctrl</kbd>＋<kbd>Z</kbd> で貼り付けを戻してから送ります。</p>
+  <div class="box"><pre id="t4b">さっきの1行を、表の形で出し直してください。
+列の順番は次のとおりです：受付日、車両管理番号、車種・色、ダメージ部位、ダメージ内容、報告元、状況、次の対応、期限、備考</pre>
+  <div class="bar"><small>表で出たら、表をまるごと選んでコピーし、Excelに貼ります</small><div class="btns"><button class="copy" data-for="t4b">コピー</button></div></div></div>
+</section>
+
+<!-- ⑤ ステップ3 -->
+<section class="prompt" id="p5">
+  <div class="head"><div class="num">⑤</div><div><h2>ステップ3：M社への承認依頼メールの下書き</h2>
+  <dl class="when"><dt>使う場面</dt><dd>同じ会話で続けます（スライドNo.22）</dd><dt>書き換え</dt><dd>不要</dd></dl></div></div>
+  <div class="box"><pre id="t5">メール1の内容をもとに、M社へ修理の承認をお願いするメールの下書きを作ってください。
+【条件】・宛先は「M社 品質管理部 ご担当者様」
+　　　　・差出人は「整備センター 担当」
+　　　　・車両管理番号、ダメージの場所、ダメージの内容を本文に入れる
+　　　　・写真は別に添付すると一言入れる
+　　　　・丁寧に、でも短く（本文10行以内）
+【出力の形】件名と本文に分けて出してください。</pre>
+  <div class="bar"><small>仕上がった文面はコピーするだけで、今日は送信しません</small><div class="btns"><button class="copy" data-for="t5">コピー</button></div></div></div>
+
+  <h3>会話で直す言い方の例（スライドNo.23）</h3>
+  <p class="fill-note">どれか1つを選んで送信します。もう1回、別の点も直してみます。</p>
+  <div class="box mini"><pre id="t5a">件名の先頭に【承認依頼】を付けてください。</pre><button class="copy" data-for="t5a">コピー</button></div>
+  <div class="box mini"><pre id="t5b">出荷予定が12月10日なので、12月3日までに回答がほしいと一言加えてください。</pre><button class="copy" data-for="t5b">コピー</button></div>
+  <div class="box mini"><pre id="t5c">もう少しやわらかい言い方にしてください。</pre><button class="copy" data-for="t5c">コピー</button></div>
+</section>
+
+<!-- ⑥ 早く終わった人向け -->
+<section class="prompt" id="p6">
+  <div class="head"><div class="num">⑥</div><div><h2>早く終わった人向け：回答メールで状況を更新する</h2>
+  <dl class="when"><dt>使う場面</dt><dd>ステップ3まで終わった人（スライドNo.24）</dd><dt>使うメール</dt><dd><a href="#m2">メール2</a>・<a href="#m3">メール3</a>・<a href="#m4">メール4</a>のどれか1つ</dd><dt>書き換え</dt><dd>不要</dd></dl></div></div>
+  <p class="fill-note">お願い文を貼り付けたあと、同じ入力欄の一番下にメールを貼り付けて送信します。まとめてコピーのボタンも使えます。</p>
+  <div class="box"><pre id="t6">下に貼り付けるメールを読んで、管理簿の状況を更新したいです。
+【条件】・状況は次の中から1つ選ぶ：M社承認依頼待ち／M社回答待ち／リペア依頼待ち／要確認／リペア対応中／パス返信待ち／完了
+　　　　・次に自分がすること（例：リペア工場へ依頼する、写真を追加で送る）を1行で書く
+　　　　・次にこちらから送るメールがあれば、その下書きも作る（本文10行以内）
+【出力の形】「状況」「次の対応」「メールの下書き」の3つに分けて出してください。
+
+---ここから下にメールを貼り付けます---</pre>
+  <div class="bar"><small>メール2は承認、メール3は保留、メール4は作業完了の連絡です</small><div class="btns"><button class="copy sub-btn" data-for="t6">お願い文だけ</button><button class="copy sub-btn" data-for="t6" data-append="m2">＋メール2</button><button class="copy sub-btn" data-for="t6" data-append="m3">＋メール3</button><button class="copy sub-btn" data-for="t6" data-append="m4">＋メール4</button></div></div></div>
+</section>
+
+<!-- ⑦ 保存しておくお願い文 -->
+<section class="prompt" id="p7">
+  <div class="head"><div class="num">⑦</div><div><h2>保存しておくお願い文（無償版でできる方法）</h2>
+  <dl class="when"><dt>使う場面</dt><dd>研修のあと、自分の仕事で使うとき（スライドNo.12）</dd><dt>使い方</dt><dd>メモ帳に貼り付けて保存しておき、次からはメールを足して貼るだけで管理簿の1行が出ます</dd></dl></div></div>
+  <p class="paid-note"><b>有償版向けの機能について</b>　Copilotの画面の中にお願い文を登録して呼び出す機能（スキルなど）は有償版向けの機能です。無償版の画面に出るかは、お使いの環境によって異なります（スライドNo.13。今日は紹介のみで、操作はしません）。</p>
+  <div class="box"><pre id="t7">【役割】あなたは車両の修理の進み具合を管理する事務担当です。
+【目的】下に貼り付けるメールを、Excel管理簿に記録したいです。
+【条件】・列の順番：受付日、車両管理番号、車種・色、ダメージ部位、ダメージ内容、報告元、状況、次の対応、期限、備考
+　　　　・状況は次の中から1つ選ぶ：M社承認依頼待ち／M社回答待ち／リペア依頼待ち／要確認／リペア対応中／パス返信待ち／完了
+　　　　・日付は 2026/12/01 の形、書かれていない項目は空欄
+　　　　・見出しは付けず、値だけをタブ区切りで1行にする
+【出力の形】コードブロックで出してください。
+
+---ここから下にメールを貼り付けます---</pre>
+  <div class="bar"><small>実際のお客様の名前や車両の番号を貼る前に、会社のルールを確認してください</small><div class="btns"><button class="copy" data-for="t7">コピー</button></div></div></div>
+</section>
+
+<!-- 困ったとき -->
+<section class="prompt" id="p8">
+  <div class="head"><div class="num small">困</div><div><h2>うまくいかないとき</h2>
+  <dl class="when"><dt>使う場面</dt><dd>答えが途中で止まったとき（スライドNo.24）</dd></dl></div></div>
+  <div class="box mini"><pre id="t8">続けてください。</pre><button class="copy" data-for="t8">コピー</button></div>
+  <ul class="tips">
+    <li>新しい会話を始めてしまったときは、<a href="#p3">ステップ1</a>からやり直します（お願い文とメール1をもう一度貼ります）。</li>
+    <li>メールを貼り忘れて送ったときは、続けてメールだけを貼って送ります。</li>
+    <li>Excelの列がずれたときは、<a href="#p4">ステップ2の予備</a>を使います。</li>
+  </ul>
+</section>
+
+<!-- 練習用メール -->
+<section class="prompt mail" id="mails">
+  <div class="head"><div class="num small">✉</div><div><h2>練習用メール（架空）</h2>
+  <dl class="when"><dt>メール1</dt><dd>ステップ1〜3で使います</dd><dt>メール2〜4</dt><dd>早く終わった人向けです</dd></dl></div></div>
+
+  <h3 id="m1-h">メール1　ダメージ報告</h3>
+  <div class="box"><pre id="m1">差出人：架空物流株式会社 検査課 検査担当A
+宛先：整備センター ご担当者様
+日時：2026年12月1日（火）11:05
+件名：【ダメージ報告】TEST-24001 右リアドア
+
+整備センター ご担当者様
+
+いつもお世話になっております。
+架空物流 検査課の検査担当Aです。
+
+本日午前の入庫検査で、下記の車両にダメージが見つかりましたのでご報告いたします。
+
+車両管理番号：TEST-24001
+車種：セダン　色：白
+場所：第2ヤード 12番
+発見：12月1日 10:30ごろ
+
+右リアドアの下の方に、長さ10cmくらいの擦り傷があります。
+指でさわると少し引っかかる程度で、塗装のはがれはありません。
+ほかの部分には異常は見当たりませんでした。
+
+写真を3枚添付しております（研修用のため添付はありません）。
+修理するかどうか、ご判断をお願いできますでしょうか。
+出荷予定が12月10日なので、それまでに対応できると助かります。
+
+よろしくお願いいたします。
+
+架空物流株式会社 検査課
+検査担当A</pre>
+  <div class="bar"><small>ステップ1で、お願い文の下に貼り付けます</small><div class="btns"><button class="copy" data-for="m1">メール1をコピー</button></div></div></div>
+
+  <h3>メール2　M社からの承認回答</h3>
+  <div class="box"><pre id="m2">差出人：M社 品質管理部 担当B
+宛先：整備センター 担当
+日時：2026年12月2日（水）15:20
+件名：RE: 【承認依頼】TEST-24001 右リアドア 擦り傷の修理について
+
+整備センター 担当様
+
+お世話になっております。M社 品質管理部の担当Bです。
+
+ご連絡いただいたTEST-24001の件、写真を確認しました。
+右リアドアの擦り傷について、修理を承認します。
+部分補修の範囲で対応をお願いします。
+
+出荷予定に間に合うよう、12月8日までに作業完了の見込みを教えてください。
+
+以上、よろしくお願いします。
+
+M社 品質管理部
+担当B</pre>
+  <div class="bar"><small>早く終わった人向け</small><div class="btns"><button class="copy" data-for="m2">メール2をコピー</button></div></div></div>
+
+  <h3>メール3　M社からの非承認回答</h3>
+  <div class="box"><pre id="m3">差出人：M社 品質管理部 担当B
+宛先：整備センター 担当
+日時：2026年12月2日（水）16:45
+件名：RE: 【承認依頼】TEST-24002 フロントバンパー 小傷の修理について
+
+整備センター 担当様
+
+お世話になっております。M社 品質管理部の担当Bです。
+
+TEST-24002のフロントバンパーの件ですが、
+いただいた写真では傷の大きさが判断できませんでした。
+今回は承認を保留とさせてください。
+
+傷の大きさが分かるよう、定規を当てた写真を追加で送っていただけますか。
+写真を確認してから、あらためて回答します。
+
+よろしくお願いします。
+
+M社 品質管理部
+担当B</pre>
+  <div class="bar"><small>早く終わった人向け</small><div class="btns"><button class="copy" data-for="m3">メール3をコピー</button></div></div></div>
+
+  <h3>メール4　リペア工場からのパス依頼</h3>
+  <div class="box"><pre id="m4">差出人：架空リペア工房 作業担当C
+宛先：整備センター 担当
+日時：2026年12月5日（土）17:10
+件名：TEST-24001 作業完了のご連絡（パス依頼）
+
+整備センター 担当様
+
+お世話になっております。架空リペア工房の作業担当Cです。
+
+ご依頼いただいたTEST-24001（セダン・白）の右リアドア擦り傷、
+本日部分補修が完了しました。
+仕上がりの確認（パス）をお願いいたします。
+
+車両は第2ヤード12番に戻してあります。
+
+よろしくお願いいたします。
+
+架空リペア工房
+作業担当C</pre>
+  <div class="bar"><small>早く終わった人向け</small><div class="btns"><button class="copy" data-for="m4">メール4をコピー</button></div></div></div>
+</section>
+
+<div class="notice">
+  <h2>Copilotに入力してはいけない情報</h2>
+  <ul>
+    <li>お客様の氏名・住所・電話番号・メールアドレスなどの個人情報</li>
+    <li>実際の車両管理番号や車台番号など、車両を特定できる情報</li>
+    <li>取引先との未公開の情報、社内だけの資料、パスワード</li>
+  </ul>
+  <p style="margin-top:8px;font-size:.9rem">仕事で使うときは、会社で決められたCopilotの使い方（使ってよいアカウントや情報の範囲）に従ってください。Copilotの答えは、必ず元のメールと見比べて確かめてください。</p>
+</div>
+
+<footer>
+  <p>このページのお願い文は、研修の受講者の方がご自身の業務で自由にお使いいただけます。メールや管理簿の内容はすべて研修用の架空データです。Copilotの画面や機能は変わることがあります（2026年12月時点の内容）。</p>
+  <p>作成：株式会社Banso 久保田 善博</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  // コピー：pre要素のテキストをそのまま取得。data-append があれば、そのメール本文を2行空けて後ろに足す
+  // クリップボードAPIが使えない環境では範囲選択にフォールバック
+  document.querySelectorAll('.copy').forEach(function(btn){
+    var label = btn.textContent;
+    btn.addEventListener('click', function(){
+      var pre = document.getElementById(btn.dataset.for);
+      if(!pre){ return; } // 対象が見つからない場合は何もしない
+      var text = pre.textContent;
+      var extra = btn.dataset.append ? document.getElementById(btn.dataset.append) : null;
+      if(extra){ text = text + '\n\n' + extra.textContent; }
+      var done = function(){ btn.textContent='コピーしました'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent=label; btn.classList.remove('done'); }, 2000); };
+      var fallback = function(){
+        try{
+          var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+          ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+          var ok=document.execCommand && document.execCommand('copy'); document.body.removeChild(ta);
+          if(ok){ done(); } else { btn.textContent='コピーできません。文字をなぞってCtrl＋C'; }
+        }catch(e){ btn.textContent='文字をなぞってCtrl＋Cでコピーしてください'; }
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
